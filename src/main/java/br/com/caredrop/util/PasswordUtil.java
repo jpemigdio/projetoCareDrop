@@ -11,20 +11,24 @@ public final class PasswordUtil {
     private static final int ITERATIONS = 210_000;
     private static final int KEY_BITS = 256;
     private static final SecureRandom RANDOM = new SecureRandom();
-    private PasswordUtil() {}
+
+    private PasswordUtil() {
+    }
 
     public static String hash(char[] password) {
+        // Cada senha recebe salt aleatório; o hash também registra o custo usado no PBKDF2.
         byte[] salt = new byte[16];
         RANDOM.nextBytes(salt);
         byte[] derived = derive(password, salt, ITERATIONS);
-        return "pbkdf2-sha256$" + ITERATIONS + "$" + Base64.getEncoder().encodeToString(salt)
-                + "$" + Base64.getEncoder().encodeToString(derived);
+        return "pbkdf2-sha256$" + ITERATIONS + "$" + Base64.getEncoder().encodeToString(salt) + "$"
+                + Base64.getEncoder().encodeToString(derived);
     }
 
     public static boolean verify(char[] password, String encoded) {
         try {
             String[] parts = encoded.split("\\$", -1);
-            if (parts.length != 4 || !parts[0].equals("pbkdf2-sha256")) return false;
+            if (parts.length != 4 || !parts[0].equals("pbkdf2-sha256"))
+                return false;
             byte[] salt = Base64.getDecoder().decode(parts[2]);
             byte[] expected = Base64.getDecoder().decode(parts[3]);
             byte[] actual = derive(password, salt, Integer.parseInt(parts[1]));
@@ -48,7 +52,8 @@ public final class PasswordUtil {
     public static String hashCode(String email, String code) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")
-                    .digest((email.toLowerCase(java.util.Locale.ROOT) + ":" + code).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    .digest((email.toLowerCase(java.util.Locale.ROOT) + ":" + code)
+                            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
             return java.util.HexFormat.of().formatHex(digest);
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException(ex);

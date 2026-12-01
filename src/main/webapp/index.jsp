@@ -1,1 +1,2 @@
-<%@ page language="java" %><% response.sendRedirect(request.getContextPath()+"/auth"); %>
+<%@ page language="java" %><%
+response.sendRedirect(request.getContextPath()+"/auth"); %>

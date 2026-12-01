@@ -11,27 +11,31 @@ import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
 public final class EmailService {
-    private EmailService() {}
+    private EmailService() {
+    }
 
     public static void enviarCodigo(String destinatario, String codigo, String linkVerificacao) throws Exception {
-        enviar(destinatario,"Código de verificação CareDrop","Seu código de verificação do CareDrop é: " + codigo
+        enviar(destinatario, "Código de verificação CareDrop", "Seu código de verificação do CareDrop é: " + codigo
                 + "\n\nAbra este endereço para confirmar o e-mail: " + linkVerificacao
                 + "\n\nO código expira em 10 minutos. Se você não solicitou este cadastro, ignore esta mensagem.");
     }
 
     public static void enviarCodigoRecuperacao(String destinatario, String codigo) throws Exception {
-        enviar(destinatario,"Recuperação de senha CareDrop","Seu código para redefinir a senha do CareDrop é: " + codigo
+        enviar(destinatario, "Recuperação de senha CareDrop", "Seu código para redefinir a senha do CareDrop é: "
+                + codigo
                 + "\n\nO código expira em 10 minutos e pode ser usado uma única vez. Se você não solicitou a recuperação, ignore esta mensagem.");
     }
 
-    private static void enviar(String destinatario,String assunto,String texto) throws Exception {
+    private static void enviar(String destinatario, String assunto, String texto) throws Exception {
+        // Credenciais SMTP ficam nas variáveis de ambiente, fora do repositório.
         String host = env("SMTP_HOST");
         String port = envOr("SMTP_PORT", "587");
         String username = env("SMTP_USER");
         String password = env("SMTP_PASSWORD");
         String from = envOr("SMTP_FROM", username);
         if (host.isBlank() || username.isBlank() || password.isBlank() || from.isBlank()) {
-            throw new IllegalStateException("O envio de e-mail ainda não foi configurado. Configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD e SMTP_FROM no Windows e reinicie o Tomcat.");
+            throw new IllegalStateException(
+                    "O envio de e-mail ainda não foi configurado. Configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD e SMTP_FROM no Windows e reinicie o Tomcat.");
         }
 
         Properties props = new Properties();
@@ -44,7 +48,8 @@ public final class EmailService {
         props.put("mail.smtp.timeout", "10000");
         props.put("mail.smtp.writetimeout", "10000");
         Session session = Session.getInstance(props, new Authenticator() {
-            @Override protected PasswordAuthentication getPasswordAuthentication() {
+            @Override
+            protected PasswordAuthentication getPasswordAuthentication() {
                 return new PasswordAuthentication(username, password);
             }
         });
@@ -57,6 +62,12 @@ public final class EmailService {
         Transport.send(message);
     }
 
-    private static String env(String name) { return System.getenv().getOrDefault(name, "").trim(); }
-    private static String envOr(String name, String fallback) { String value = env(name); return value.isBlank() ? fallback : value; }
+    private static String env(String name) {
+        return System.getenv().getOrDefault(name, "").trim();
+    }
+
+    private static String envOr(String name, String fallback) {
+        String value = env(name);
+        return value.isBlank() ? fallback : value;
+    }
 }
